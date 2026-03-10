@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Index Laws Quiz – Year 8</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f0e8;
+  --surface: #fffdf7;
+  --border: #e0d8c8;
+  --text: #1a1614;
+  --muted: #7a7065;
+  --faint: #ede8de;
+  --l1: #4a6fa5;
+  --l2: #c0622a;
+  --l3: #6a8f3a;
+  --l4: #8b4fa0;
+  --correct: #3a9e6e;
+  --wrong: #c0392b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 28px 16px 60px;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.wrapper { max-width: 660px; margin: 0 auto; position: relative; }
+
+/* ── HEADER ── */
+header { margin-bottom: 26px; }
+header h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.5px; }
+header p  { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+/* ── LAW REFERENCE ── */
+.law-ref {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 22px;
+}
+.law-chip {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 10px 9px;
+  position: relative; overflow: hidden;
+}
+.law-chip::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+}
+.law-chip.l1::before { background: var(--l1); }
+.law-chip.l2::before { background: var(--l2); }
+.law-chip.l3::before { background: var(--l3); }
+.law-chip.l4::before { background: var(--l4); }
+.law-chip-label {
+  font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); margin-bottom: 5px;
+}
+.law-chip-rule {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem; line-height: 1.4;
+}
+
+/* ── PER-LAW BARS ── */
+.law-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 14px;
+}
+.law-bar-item {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px 9px;
+  transition: border-color 0.4s;
+}
+.law-bar-item.mastered { border-color: var(--correct); }
+
+.lb-label {
+  font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.law-bar-item.l1 .lb-label { color: var(--l1); }
+.law-bar-item.l2 .lb-label { color: var(--l2); }
+.law-bar-item.l3 .lb-label { color: var(--l3); }
+.law-bar-item.l4 .lb-label { color: var(--l4); }
+
+.lb-tick { font-size: 0.75rem; opacity: 0; transition: opacity 0.4s; }
+.mastered .lb-tick { opacity: 1; }
+
+.lb-track {
+  height: 5px; background: var(--faint);
+  border-radius: 10px; overflow: hidden;
+}
+.lb-fill {
+  height: 100%; border-radius: 10px;
+  transition: width 0.5s ease;
+}
+.law-bar-item.l1 .lb-fill { background: var(--l1); }
+.law-bar-item.l2 .lb-fill { background: var(--l2); }
+.law-bar-item.l3 .lb-fill { background: var(--l3); }
+.law-bar-item.l4 .lb-fill { background: var(--l4); }
+
+.lb-stat {
+  font-size: 0.63rem; color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── SCORE ROW ── */
+.score-row {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.score-pill {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 0.78rem; font-weight: 600;
+}
+.score-pill .val { font-weight: 700; }
+.q-count-label {
+  margin-left: auto;
+  font-size: 0.78rem; color: var(--muted); font-weight: 500;
+}
+
+/* ── RECENT DOTS ── */
+.recent-dots {
+  display: flex; gap: 5px; align-items: center; margin-bottom: 16px;
+}
+.rd-label {
+  font-size: 0.68rem; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px; margin-right: 3px;
+}
+.rd-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--faint); border: 1.5px solid var(--border);
+  transition: all 0.3s;
+}
+.rd-dot.hit  { background: var(--correct); border-color: var(--correct); }
+.rd-dot.miss { background: var(--wrong);   border-color: var(--wrong); }
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 26px 24px 22px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  animation: cardIn 0.3s ease;
+  position: relative; overflow: hidden;
+}
+.q-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+}
+.q-card.ql1::before { background: var(--l1); }
+.q-card.ql2::before { background: var(--l2); }
+.q-card.ql3::before { background: var(--l3); }
+.q-card.ql4::before { background: var(--l4); }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.q-meta { margin-bottom: 14px; }
+.q-law-tag {
+  display: inline-block;
+  font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  padding: 3px 10px; border-radius: 20px;
+}
+.ql1 .q-law-tag { background: rgba(74,111,165,0.1);  color: var(--l1); }
+.ql2 .q-law-tag { background: rgba(192,98,42,0.1);   color: var(--l2); }
+.ql3 .q-law-tag { background: rgba(106,143,58,0.1);  color: var(--l3); }
+.ql4 .q-law-tag { background: rgba(139,79,160,0.1);  color: var(--l4); }
+
+.q-text {
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(1.05rem, 2.5vw, 1.22rem);
+  font-weight: 500; line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+/* ── OPTIONS ── */
+.options {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 9px; margin-bottom: 16px;
+}
+.opt-btn {
+  background: var(--faint); border: 2px solid var(--border);
+  border-radius: 11px; padding: 12px 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.93rem; font-weight: 500;
+  color: var(--text); cursor: pointer;
+  transition: all 0.14s ease; text-align: center;
+}
+.opt-btn:hover:not(:disabled) {
+  background: var(--surface); border-color: #b0a898;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+}
+.opt-btn.correct { background: #e8f8f0; border-color: var(--correct); color: var(--correct); font-weight: 700; }
+.opt-btn.wrong   { background: #fde8e8; border-color: var(--wrong);   color: var(--wrong);   font-weight: 700; }
+.opt-btn.reveal  { background: #f0faf4; border-color: var(--correct); color: var(--correct); opacity: 0.65; }
+.opt-btn:disabled { cursor: default; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  border-radius: 11px; padding: 11px 14px;
+  font-size: 0.83rem; border: 1.5px solid transparent;
+  opacity: 0; transform: translateY(4px);
+  transition: all 0.22s ease; margin-bottom: 14px;
+}
+.feedback.show { opacity: 1; transform: translateY(0); }
+.feedback.fb-correct { background: #e8f8f0; border-color: #a8dfc0; }
+.feedback.fb-wrong   { background: #fde8e8; border-color: #f0b0b0; }
+.fb-head {
+  font-weight: 700; margin-bottom: 3px;
+  display: flex; align-items: center; gap: 5px;
+}
+.fb-correct .fb-head { color: var(--correct); }
+.fb-wrong   .fb-head { color: var(--wrong); }
+.fb-expl { color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
+
+/* ── CONTROLS ── */
+.controls { display: flex; justify-content: flex-end; gap: 8px; }
+.btn {
+  border: none; border-radius: 10px;
+  padding: 9px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700; font-size: 0.87rem; cursor: pointer;
+  transition: all 0.14s;
+}
+.btn-primary { background: var(--text); color: var(--bg); }
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+.btn-primary:disabled { opacity: 0.35; cursor: default; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+.btn-ghost:hover { background: var(--faint); color: var(--text); }
+
+/* ── MASTERY OVERLAY ── */
+#mastery-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(26,22,20,0.5);
+  backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+#mastery-overlay.show { display: flex; }
+
+.mastery-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  padding: 40px 30px 30px;
+  max-width: 420px; width: 90%;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  animation: popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0.82); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.mastery-emoji { font-size: 3.8rem; margin-bottom: 8px; }
+.mastery-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 5px; }
+.mastery-sub   { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; line-height: 1.5; }
+
+.mastery-stats {
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 8px; margin-bottom: 18px; text-align: left;
+}
+.ms-card {
+  background: var(--faint); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 11px 13px;
+}
+.ms-law {
+  font-size: 0.63rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 4px;
+}
+.ms-card.l1 .ms-law { color: var(--l1); }
+.ms-card.l2 .ms-law { color: var(--l2); }
+.ms-card.l3 .ms-law { color: var(--l3); }
+.ms-card.l4 .ms-law { color: var(--l4); }
+.ms-acc { font-family: 'DM Mono', monospace; font-size: 1.2rem; }
+.ms-qs  { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+
+.mastery-msg {
+  background: var(--faint); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 13px;
+  font-size: 0.83rem; color: var(--muted);
+  margin-bottom: 20px; line-height: 1.55; text-align: left;
+}
+.mastery-msg strong { color: var(--text); }
+
+.btn-restart-full {
+  width: 100%; padding: 13px;
+  font-size: 0.95rem; border-radius: 12px;
+  background: var(--text); color: var(--bg);
+  border: none; font-family: 'DM Sans', sans-serif;
+  font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+.btn-restart-full:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+
+#confetti-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 199;
+}
+
+@media (max-width: 500px) {
+  .law-ref, .law-bars { grid-template-columns: repeat(2,1fr); }
+  .options { grid-template-columns: 1fr; }
+  .mastery-stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div id="mastery-overlay">
+  <div class="mastery-card">
+    <div class="mastery-emoji">🏆</div>
+    <div class="mastery-title">All Laws Mastered!</div>
+    <div class="mastery-sub" id="m-sub"></div>
+    <div class="mastery-stats" id="m-stats"></div>
+    <div class="mastery-msg" id="m-msg"></div>
+    <button class="btn-restart-full" onclick="restartQuiz()">🔄 Try Again</button>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <header>
+    <h1>Index Laws</h1>
+    <p>Year 8 Maths · Adaptive Practice</p>
+  </header>
+
+  <div class="law-ref">
+    <div class="law-chip l1">
+      <div class="law-chip-label">Law 1 – Multiply</div>
+      <div class="law-chip-rule">aᵐ × aⁿ = aᵐ⁺ⁿ</div>
+    </div>
+    <div class="law-chip l2">
+      <div class="law-chip-label">Law 2 – Divide</div>
+      <div class="law-chip-rule">aᵐ ÷ aⁿ = aᵐ⁻ⁿ</div>
+    </div>
+    <div class="law-chip l3">
+      <div class="law-chip-label">Law 3 – Power</div>
+      <div class="law-chip-rule">(aᵐ)ⁿ = aᵐˣⁿ</div>
+    </div>
+    <div class="law-chip l4">
+      <div class="law-chip-label">Law 4 – Zero</div>
+      <div class="law-chip-rule">a⁰ = 1</div>
+    </div>
+  </div>
+
+  <div class="law-bars">
+    <div class="law-bar-item l1" id="lbi1">
+      <div class="lb-label">Law 1 <span class="lb-tick">✓</span></div>
+      <div class="lb-track"><div class="lb-fill" id="bar1" style="width:0%"></div></div>
+      <div class="lb-stat" id="stat1">—</div>
+    </div>
+    <div class="law-bar-item l2" id="lbi2">
+      <div class="lb-label">Law 2 <span class="lb-tick">✓</span></div>
+      <div class="lb-track"><div class="lb-fill" id="bar2" style="width:0%"></div></div>
+      <div class="lb-stat" id="stat2">—</div>
+    </div>
+    <div class="law-bar-item l3" id="lbi3">
+      <div class="lb-label">Law 3 <span class="lb-tick">✓</span></div>
+      <div class="lb-track"><div class="lb-fill" id="bar3" style="width:0%"></div></div>
+      <div class="lb-stat" id="stat3">—</div>
+    </div>
+    <div class="law-bar-item l4" id="lbi4">
+      <div class="lb-label">Law 4 <span class="lb-tick">✓</span></div>
+      <div class="lb-track"><div class="lb-fill" id="bar4" style="width:0%"></div></div>
+      <div class="lb-stat" id="stat4">—</div>
+    </div>
+  </div>
+
+  <div class="score-row">
+    <div class="score-pill">✅ <span class="val" id="sc-c">0</span></div>
+    <div class="score-pill">❌ <span class="val" id="sc-w">0</span></div>
+    <div class="score-pill">🎯 <span class="val" id="sc-p">—</span></div>
+    <div class="q-count-label" id="sc-q">0 questions answered</div>
+  </div>
+
+  <div id="quiz-screen">
+    <div class="recent-dots">
+      <span class="rd-label">Recent</span>
+      <div class="rd-dot" id="rd0"></div>
+      <div class="rd-dot" id="rd1"></div>
+      <div class="rd-dot" id="rd2"></div>
+      <div class="rd-dot" id="rd3"></div>
+      <div class="rd-dot" id="rd4"></div>
+    </div>
+
+    <div class="q-card ql1" id="q-card">
+      <div class="q-meta">
+        <span class="q-law-tag" id="q-tag">Law 1</span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback">
+        <div class="fb-head" id="fb-head"></div>
+        <div class="fb-expl" id="fb-expl"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="btn-skip" onclick="skipQ()">Skip</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  QUESTION BANK
+// ═══════════════════════════════════════════
+const BANK = [
+  // LAW 1 – STARTER
+  {law:1,diff:1,text:"Simplify: 3² × 3⁵",opts:["3⁷","3¹⁰","9⁷","3³"],ans:0,expl:"Law 1: add the exponents → 3^(2+5) = 3⁷"},
+  {law:1,diff:1,text:"Simplify: x⁴ × x³",opts:["x¹²","x⁷","x¹","2x⁷"],ans:1,expl:"Law 1: x^(4+3) = x⁷"},
+  {law:1,diff:1,text:"Simplify: 2³ × 2²",opts:["2⁶","4⁵","2⁵","2¹"],ans:2,expl:"Law 1: 2^(3+2) = 2⁵"},
+  {law:1,diff:1,text:"What does a⁵ × a² equal?",opts:["a⁷","a¹⁰","a³","2a⁷"],ans:0,expl:"Law 1: a^(5+2) = a⁷"},
+  {law:1,diff:1,text:"Simplify: y × y⁴",opts:["y⁴","y⁵","4y","2y⁴"],ans:1,expl:"y¹ × y⁴ = y^(1+4) = y⁵"},
+  // LAW 1 – CORE
+  {law:1,diff:2,text:"Simplify: 2³ × 2⁴ × 2¹",opts:["2⁸","2¹²","6³","2⁷"],ans:0,expl:"Chain Law 1: 2^(3+4+1) = 2⁸"},
+  {law:1,diff:2,text:"Which expression equals y⁹?",opts:["y⁴ × y⁴","y³ × y⁶","y² × y⁸","y × y⁷"],ans:1,expl:"y³ × y⁶ = y^(3+6) = y⁹"},
+  {law:1,diff:2,text:"Simplify: 5 × 5³ × 5²",opts:["5⁶","5⁵","15⁶","5⁷"],ans:0,expl:"5¹ × 5³ × 5² = 5^(1+3+2) = 5⁶"},
+  {law:1,diff:2,text:"If aᵐ × a³ = a⁷, what is m?",opts:["3","4","10","21"],ans:1,expl:"m + 3 = 7, so m = 4"},
+  // LAW 1 – EXTENSION
+  {law:1,diff:3,text:"Simplify: 2x³ × 3x⁴",opts:["6x⁷","5x⁷","6x¹²","5x¹²"],ans:0,expl:"Multiply coefficients: 2×3=6. Add powers: x^(3+4)=x⁷ → 6x⁷"},
+  {law:1,diff:3,text:"Simplify: 4a² × 2a³ × a",opts:["8a⁶","6a⁶","8a⁵","6a⁵"],ans:0,expl:"4×2×1=8, a^(2+3+1)=a⁶ → 8a⁶"},
+  {law:1,diff:3,text:"If 2ˣ × 2ˣ = 2¹⁰, find x.",opts:["5","10","2","20"],ans:0,expl:"2^(x+x) = 2^(2x) = 2¹⁰ → 2x=10 → x=5"},
+  {law:1,diff:3,text:"Simplify: 5m²n × 2mn³",opts:["10m³n⁴","7m²n³","10m²n³","7m³n⁴"],ans:0,expl:"5×2=10, m^(2+1)=m³, n^(1+3)=n⁴ → 10m³n⁴"},
+  // LAW 2 – STARTER
+  {law:2,diff:1,text:"Simplify: 5⁸ ÷ 5³",opts:["5⁵","5¹¹","1⁵","5²⁴"],ans:0,expl:"Law 2: subtract exponents → 5^(8−3) = 5⁵"},
+  {law:2,diff:1,text:"Simplify: a⁶ ÷ a²",opts:["a³","a⁸","a⁴","a¹²"],ans:2,expl:"Law 2: a^(6−2) = a⁴"},
+  {law:2,diff:1,text:"Simplify: 7⁵ ÷ 7²",opts:["7³","7⁷","7¹⁰","49³"],ans:0,expl:"Law 2: 7^(5−2) = 7³"},
+  {law:2,diff:1,text:"What does x⁸ ÷ x³ equal?",opts:["x⁵","x¹¹","x²⁴","x⁴"],ans:0,expl:"Law 2: x^(8−3) = x⁵"},
+  {law:2,diff:1,text:"Simplify: 10⁷ ÷ 10²",opts:["10⁹","10⁵","10¹⁴","10³"],ans:1,expl:"Law 2: 10^(7−2) = 10⁵"},
+  // LAW 2 – CORE
+  {law:2,diff:2,text:"Simplify: m⁹ ÷ m⁹",opts:["m⁰ = 1","m¹","0","m⁸¹"],ans:0,expl:"m^(9−9) = m⁰ = 1 — Laws 2 and 4 together!"},
+  {law:2,diff:2,text:"If a⁸ ÷ aⁿ = a³, find n.",opts:["5","11","24","3"],ans:0,expl:"8 − n = 3, so n = 5"},
+  {law:2,diff:2,text:"Simplify: y⁷ ÷ y⁴ ÷ y²",opts:["y¹","y¹³","y²⁸","y⁵"],ans:0,expl:"y^(7−4−2) = y¹"},
+  // LAW 2 – EXTENSION
+  {law:2,diff:3,text:"Simplify: 6x⁵ ÷ 2x²",opts:["3x³","4x³","3x⁷","4x⁷"],ans:0,expl:"6÷2=3, x^(5−2)=x³ → 3x³"},
+  {law:2,diff:3,text:"Simplify: 12a⁶b⁴ ÷ 4a²b",opts:["3a⁴b³","8a⁴b³","3a³b⁴","8a⁸b⁵"],ans:0,expl:"12÷4=3, a^(6−2)=a⁴, b^(4−1)=b³ → 3a⁴b³"},
+  {law:2,diff:3,text:"If 3ˣ ÷ 3² = 81, find x.",opts:["6","4","2","8"],ans:0,expl:"81 = 3⁴, so 3^(x−2)=3⁴ → x−2=4 → x=6"},
+  // LAW 3 – STARTER
+  {law:3,diff:1,text:"Simplify: (2³)⁴",opts:["2⁷","2¹²","2³⁴","8⁴"],ans:1,expl:"Law 3: multiply exponents → 2^(3×4) = 2¹²"},
+  {law:3,diff:1,text:"Simplify: (x⁵)²",opts:["x⁷","x²⁵","x¹⁰","x³"],ans:2,expl:"Law 3: x^(5×2) = x¹⁰"},
+  {law:3,diff:1,text:"Simplify: (y²)⁶",opts:["y⁸","y¹²","y³","y²⁶"],ans:1,expl:"Law 3: y^(2×6) = y¹²"},
+  {law:3,diff:1,text:"What does (3²)³ equal?",opts:["3⁵","3⁶","9⁶","3⁸"],ans:1,expl:"Law 3: 3^(2×3) = 3⁶"},
+  {law:3,diff:1,text:"Simplify: (a⁴)²",opts:["a⁸","a⁶","a²","a⁴²"],ans:0,expl:"Law 3: a^(4×2) = a⁸"},
+  // LAW 3 – CORE
+  {law:3,diff:2,text:"If (xⁿ)³ = x¹⁵, find n.",opts:["5","12","45","18"],ans:0,expl:"3×n = 15, so n = 5"},
+  {law:3,diff:2,text:"Simplify: (2²)³",opts:["2⁵","2⁶","2⁸","4⁶"],ans:1,expl:"2^(2×3) = 2⁶"},
+  {law:3,diff:2,text:"Use Laws 1 & 3: (x²)³ × x⁴",opts:["x¹⁰","x⁹","x²⁴","x⁵"],ans:0,expl:"(x²)³=x⁶ by Law 3; x⁶ × x⁴=x¹⁰ by Law 1"},
+  // LAW 3 – EXTENSION
+  {law:3,diff:3,text:"Simplify: (2x³)⁴",opts:["2x¹²","16x¹²","8x⁷","16x⁷"],ans:1,expl:"2⁴=16, (x³)⁴=x¹² → 16x¹²"},
+  {law:3,diff:3,text:"Simplify: (3a²b)³",opts:["3a⁶b³","27a⁶b³","9a⁵b³","27a⁵b³"],ans:1,expl:"3³=27, (a²)³=a⁶, b³ → 27a⁶b³"},
+  {law:3,diff:3,text:"Simplify: ((x³)²)⁴",opts:["x⁹","x²⁴","x¹⁴","x³²"],ans:1,expl:"Work inside out: (x³)²=x⁶, then (x⁶)⁴=x²⁴"},
+  {law:3,diff:3,text:"Simplify: (2a³)² × a²",opts:["4a⁸","4a⁷","2a⁸","4a⁶"],ans:0,expl:"(2a³)²=4a⁶; then 4a⁶ × a²=4a⁸ by Law 1"},
+  // LAW 4 – STARTER
+  {law:4,diff:1,text:"What is 7⁰?",opts:["0","7","1","70"],ans:2,expl:"Law 4: any non-zero base to the power 0 equals 1"},
+  {law:4,diff:1,text:"What is 100⁰?",opts:["0","100","1","10"],ans:2,expl:"Law 4: 100⁰ = 1"},
+  {law:4,diff:1,text:"Evaluate: (−5)⁰",opts:["−1","1","0","−5"],ans:1,expl:"Law 4 applies to any non-zero base, including negatives."},
+  {law:4,diff:1,text:"Simplify: 3 × x⁰",opts:["3x","0","x³","3"],ans:3,expl:"x⁰=1, so 3×1 = 3"},
+  {law:4,diff:1,text:"What is 999⁰?",opts:["999","0","1","9"],ans:2,expl:"Any non-zero number to the power 0 is 1."},
+  // LAW 4 – CORE
+  {law:4,diff:2,text:"Which of these equals 1?",opts:["0¹⁰⁰","1000⁰","5⁵","5 × 0"],ans:1,expl:"1000⁰=1. Note: 0¹⁰⁰=0 (not 1), and 5×0=0."},
+  {law:4,diff:2,text:"Simplify: 5x⁰ + 3",opts:["8","5x+3","3","5"],ans:0,expl:"x⁰=1, so 5(1)+3 = 8"},
+  {law:4,diff:2,text:"Use Laws 2 & 4: simplify a⁵ ÷ a⁵",opts:["a⁰","0","1","a"],ans:2,expl:"a^(5−5)=a⁰=1 — Laws 2 and 4 together"},
+  // LAW 4 – EXTENSION
+  {law:4,diff:3,text:"Simplify: (4x²y³)⁰",opts:["4","x²y³","0","1"],ans:3,expl:"Any non-zero expression raised to 0 is 1. The whole bracket is the base."},
+  {law:4,diff:3,text:"Simplify: 3a⁰ + (2b)⁰ − b⁰",opts:["3","4","5","1"],ans:0,expl:"3(1)+1−1 = 3. Each zero-power term equals 1."},
+  {law:4,diff:3,text:"Is 0⁰ = 1?",opts:["Yes — Law 4 applies","No — 0⁰ is undefined","No — 0⁰ = 0","Yes, always"],ans:1,expl:"0⁰ is undefined. Law 4 only applies to non-zero bases."},
+  {law:4,diff:3,text:"Evaluate: x⁰ + x¹ + x² when x = 2",opts:["7","6","5","8"],ans:0,expl:"x⁰=1, x¹=2, x²=4 → 1+2+4 = 7"},
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let lawState, seen, recent, totalC, totalQ, answered, currentQ, cAnim;
+
+function initState() {
+  lawState = {};
+  for (let l=1;l<=4;l++)
+    lawState[l]={diff:1,streak:0,correct:0,total:0,mastered:false};
+  seen=new Set(); recent=[]; totalC=0; totalQ=0;
+  answered=false; currentQ=null;
+  if(cAnim){cancelAnimationFrame(cAnim);cAnim=null;}
+  clearCanvas();
+}
+
+function allMastered(){ return [1,2,3,4].every(l=>lawState[l].mastered); }
+
+function adapt(law,ok){
+  const s=lawState[law];
+  if(s.mastered)return;
+  if(ok){
+    s.streak++;
+    if(s.streak>=2&&s.diff<3){s.diff++;s.streak=0;}
+    // Mastery = reached diff 3 AND got 2 correct there
+    if(s.diff===3&&s.streak>=2)s.mastered=true;
+  } else {
+    s.streak=0;
+    if(s.diff>1)s.diff--;
+  }
+}
+
+// Pick the weakest unmastered law
+function pickLaw(){
+  const um=[1,2,3,4].filter(l=>!lawState[l].mastered);
+  if(!um.length) return ((totalQ%4)+1); // fallback
+  const scored=um.map(l=>{
+    const s=lawState[l];
+    return {law:l, score: s.total===0?0.5:s.correct/s.total};
+  }).sort((a,b)=>a.score-b.score);
+  const pool=scored.slice(0,Math.min(2,scored.length));
+  return pool[Math.floor(Math.random()*pool.length)].law;
+}
+
+function pickQ(law,diff){
+  const cands=BANK.filter(q=>q.law===law&&q.diff===diff&&!seen.has(q));
+  if(cands.length){const q=shufl(cands)[0];seen.add(q);return q;}
+  const all=BANK.filter(q=>q.law===law&&q.diff===diff);
+  return all.length?shufl(all)[0]:shufl(BANK.filter(q=>q.law===law))[0]||BANK[0];
+}
+
+function shufl(a){
+  a=[...a];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+const LTAG={1:'Law 1 – Multiply',2:'Law 2 – Divide',3:'Law 3 – Power',4:'Law 4 – Zero'};
+const LCLS={1:'ql1',2:'ql2',3:'ql3',4:'ql4'};
+
+function renderQ(){
+  answered=false;
+  const law=pickLaw();
+  currentQ=pickQ(law,lawState[law].diff);
+  totalQ++;
+
+  const card=document.getElementById('q-card');
+  card.className='q-card '+LCLS[law];
+  card.style.animation='none';void card.offsetWidth;card.style.animation='cardIn 0.3s ease';
+
+  document.getElementById('q-tag').textContent=LTAG[law];
+  document.getElementById('q-text').innerHTML=fmt(currentQ.text);
+
+  // Reset feedback
+  const fb=document.getElementById('feedback');
+  fb.className='feedback';
+  document.getElementById('fb-head').textContent='';
+  document.getElementById('fb-expl').textContent='';
+
+  // Options
+  const shuffled=shufl(currentQ.opts.map((o,i)=>({t:o,i})));
+  const optDiv=document.getElementById('options');
+  optDiv.innerHTML='';
+  shuffled.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=fmt(item.t);
+    btn.dataset.i=item.i;
+    btn.onclick=()=>select(item.i,btn);
+    optDiv.appendChild(btn);
+  });
+
+  document.getElementById('btn-next').disabled=true;
+  document.getElementById('btn-skip').disabled=false;
+  updateUI();
+}
+
+function select(chosen,clickedBtn){
+  if(answered)return;
+  answered=true;
+  const ok=chosen===currentQ.ans;
+  const law=currentQ.law;
+
+  lawState[law].total++;
+  if(ok){lawState[law].correct++;totalC++;}
+  recent.push(ok);
+  adapt(law,ok);
+
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    if(parseInt(b.dataset.i)===currentQ.ans)
+      b.classList.add(ok&&b===clickedBtn?'correct':'reveal');
+  });
+  if(!ok) clickedBtn.classList.add('wrong');
+
+  const fb=document.getElementById('feedback');
+  fb.className='feedback show '+(ok?'fb-correct':'fb-wrong');
+  const fh=document.getElementById('fb-head');
+  fh.className='fb-head '+(ok?'fb-correct':'fb-wrong');
+  fh.textContent=ok?'✅  Correct!':'❌  Not quite.';
+  document.getElementById('fb-expl').textContent=currentQ.expl;
+
+  updateUI();
+  document.getElementById('btn-next').disabled=false;
+  document.getElementById('btn-skip').disabled=true;
+
+  if(allMastered()) setTimeout(showMastery,900);
+}
+
+function skipQ(){
+  if(answered)return;
+  answered=true;
+  const law=currentQ.law;
+  lawState[law].total++;
+  recent.push(false);
+  adapt(law,false);
+
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    if(parseInt(b.dataset.i)===currentQ.ans) b.classList.add('reveal');
+  });
+  const fb=document.getElementById('feedback');
+  fb.className='feedback show fb-wrong';
+  document.getElementById('fb-head').className='fb-head fb-wrong';
+  document.getElementById('fb-head').textContent="⏭️  Skipped — here's the answer:";
+  document.getElementById('fb-expl').textContent=currentQ.expl;
+
+  updateUI();
+  document.getElementById('btn-next').disabled=false;
+  document.getElementById('btn-skip').disabled=true;
+}
+
+function nextQ(){ renderQ(); }
+
+// ═══════════════════════════════════════════
+//  UI
+// ═══════════════════════════════════════════
+function updateUI(){
+  for(let l=1;l<=4;l++){
+    const s=lawState[l];
+    const pct=s.total===0?0:Math.round(s.correct/s.total*100);
+    document.getElementById('bar'+l).style.width=pct+'%';
+    document.getElementById('stat'+l).textContent=
+      s.total===0?'—':`${s.correct}/${s.total} (${pct}%)`;
+    const lbi=document.getElementById('lbi'+l);
+    if(s.mastered) lbi.classList.add('mastered');
+    else lbi.classList.remove('mastered');
+  }
+  document.getElementById('sc-c').textContent=totalC;
+  document.getElementById('sc-w').textContent=totalQ-totalC;
+  document.getElementById('sc-p').textContent=totalQ===0?'—':Math.round(totalC/totalQ*100)+'%';
+  document.getElementById('sc-q').textContent=totalQ+(totalQ===1?' question answered':' questions answered');
+
+  for(let i=0;i<5;i++){
+    const dot=document.getElementById('rd'+i);
+    const idx=recent.length-5+i;
+    dot.className='rd-dot'+(idx<0||idx>=recent.length?'':recent[idx]?' hit':' miss');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  MASTERY
+// ═══════════════════════════════════════════
+function showMastery(){
+  document.getElementById('mastery-overlay').classList.add('show');
+  const pct=Math.round(totalC/totalQ*100);
+
+  document.getElementById('m-sub').textContent=
+    `You answered ${totalC} of ${totalQ} questions correctly (${pct}%) on the way to mastery.`;
+
+  const grid=document.getElementById('m-stats');
+  grid.innerHTML='';
+  const names={1:'Law 1 – Multiply',2:'Law 2 – Divide',3:'Law 3 – Power',4:'Law 4 – Zero'};
+  for(let l=1;l<=4;l++){
+    const s=lawState[l];
+    const p=s.total===0?'—':Math.round(s.correct/s.total*100)+'%';
+    const d=document.createElement('div');
+    d.className=`ms-card l${l}`;
+    d.innerHTML=`<div class="ms-law">${names[l]}</div>
+      <div class="ms-acc">${s.correct}/${s.total}</div>
+      <div class="ms-qs">${p} accuracy</div>`;
+    grid.appendChild(d);
+  }
+
+  let msg;
+  if(pct>=85) msg=`<strong>Brilliant!</strong> You worked through all four laws smoothly and with high accuracy. You're well prepared to tackle index law questions in class.`;
+  else if(pct>=70) msg=`<strong>Well done!</strong> You reached Extension level on every law. A few stumbles along the way — revisit those explanations to make everything stick.`;
+  else msg=`<strong>You made it!</strong> Mastering all four laws took real persistence. Go back over the harder questions and their explanations — you'll find them much easier next time.`;
+  document.getElementById('m-msg').innerHTML=msg;
+
+  launchConfetti();
+}
+
+// ═══════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const cols=['#4a6fa5','#c0622a','#6a8f3a','#8b4fa0','#e8a838','#3a9e6e','#d4b483'];
+  const ps=Array.from({length:130},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height-canvas.height,
+    r:Math.random()*5+3,
+    d:Math.random()*80+50,
+    c:cols[Math.floor(Math.random()*cols.length)],
+    t:Math.random()*10-10,
+    ta:0,
+    tai:Math.random()*0.07+0.05,
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ps.forEach(p=>{
+      ctx.beginPath(); ctx.lineWidth=p.r/2; ctx.strokeStyle=p.c;
+      ctx.moveTo(p.x+p.t+p.r/4,p.y);
+      ctx.lineTo(p.x+p.t,p.y+p.t+p.r);
+      ctx.stroke();
+      p.ta+=p.tai;
+      p.y+=(Math.cos(frame/20+p.d)+1+p.r/3)*1.5;
+      p.t=Math.sin(p.ta)*15;
+      if(p.y>canvas.height){p.y=-10;p.x=Math.random()*canvas.width;}
+    });
+    frame++;
+    if(frame<240) cAnim=requestAnimationFrame(draw);
+    else clearCanvas();
+  }
+  draw();
+}
+
+function clearCanvas(){
+  const c=document.getElementById('confetti-canvas');
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+// ═══════════════════════════════════════════
+//  FORMAT
+// ═══════════════════════════════════════════
+function fmt(s){
+  return s
+    .replace(/\^(-?\d+)/g,'<sup>$1</sup>')
+    .replace(/⁰/g,'<sup>0</sup>').replace(/¹/g,'<sup>1</sup>').replace(/²/g,'<sup>2</sup>')
+    .replace(/³/g,'<sup>3</sup>').replace(/⁴/g,'<sup>4</sup>').replace(/⁵/g,'<sup>5</sup>')
+    .replace(/⁶/g,'<sup>6</sup>').replace(/⁷/g,'<sup>7</sup>').replace(/⁸/g,'<sup>8</sup>')
+    .replace(/⁹/g,'<sup>9</sup>').replace(/ˣ/g,'<sup>x</sup>').replace(/ⁿ/g,'<sup>n</sup>')
+    .replace(/ᵐ/g,'<sup>m</sup>').replace(/ᵐˣⁿ/g,'<sup>m×n</sup>')
+    .replace(/ᵐ⁺ⁿ/g,'<sup>m+n</sup>').replace(/ᵐ⁻ⁿ/g,'<sup>m-n</sup>');
+}
+
+function restartQuiz(){
+  document.getElementById('mastery-overlay').classList.remove('show');
+  initState(); updateUI(); renderQ();
+}
+
+// BOOT
+initState(); updateUI(); renderQ();
+</script>
+</body>
+</html>
