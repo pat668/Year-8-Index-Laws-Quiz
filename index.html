@@ -439,81 +439,491 @@ header p  { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 
 <script>
 // ═══════════════════════════════════════════
-//  QUESTION BANK
+//  HELPERS
 // ═══════════════════════════════════════════
-const BANK = [
-  // LAW 1 – STARTER
-  {law:1,diff:1,text:"Simplify: 3² × 3⁵",opts:["3⁷","3¹⁰","9⁷","3³"],ans:0,expl:"Law 1: add the exponents → 3^(2+5) = 3⁷"},
-  {law:1,diff:1,text:"Simplify: x⁴ × x³",opts:["x¹²","x⁷","x¹","2x⁷"],ans:1,expl:"Law 1: x^(4+3) = x⁷"},
-  {law:1,diff:1,text:"Simplify: 2³ × 2²",opts:["2⁶","4⁵","2⁵","2¹"],ans:2,expl:"Law 1: 2^(3+2) = 2⁵"},
-  {law:1,diff:1,text:"What does a⁵ × a² equal?",opts:["a⁷","a¹⁰","a³","2a⁷"],ans:0,expl:"Law 1: a^(5+2) = a⁷"},
-  {law:1,diff:1,text:"Simplify: y × y⁴",opts:["y⁴","y⁵","4y","2y⁴"],ans:1,expl:"y¹ × y⁴ = y^(1+4) = y⁵"},
-  // LAW 1 – CORE
-  {law:1,diff:2,text:"Simplify: 2³ × 2⁴ × 2¹",opts:["2⁸","2¹²","6³","2⁷"],ans:0,expl:"Chain Law 1: 2^(3+4+1) = 2⁸"},
-  {law:1,diff:2,text:"Which expression equals y⁹?",opts:["y⁴ × y⁴","y³ × y⁶","y² × y⁸","y × y⁷"],ans:1,expl:"y³ × y⁶ = y^(3+6) = y⁹"},
-  {law:1,diff:2,text:"Simplify: 5 × 5³ × 5²",opts:["5⁶","5⁵","15⁶","5⁷"],ans:0,expl:"5¹ × 5³ × 5² = 5^(1+3+2) = 5⁶"},
-  {law:1,diff:2,text:"If aᵐ × a³ = a⁷, what is m?",opts:["3","4","10","21"],ans:1,expl:"m + 3 = 7, so m = 4"},
-  // LAW 1 – EXTENSION
-  {law:1,diff:3,text:"Simplify: 2x³ × 3x⁴",opts:["6x⁷","5x⁷","6x¹²","5x¹²"],ans:0,expl:"Multiply coefficients: 2×3=6. Add powers: x^(3+4)=x⁷ → 6x⁷"},
-  {law:1,diff:3,text:"Simplify: 4a² × 2a³ × a",opts:["8a⁶","6a⁶","8a⁵","6a⁵"],ans:0,expl:"4×2×1=8, a^(2+3+1)=a⁶ → 8a⁶"},
-  {law:1,diff:3,text:"If 2ˣ × 2ˣ = 2¹⁰, find x.",opts:["5","10","2","20"],ans:0,expl:"2^(x+x) = 2^(2x) = 2¹⁰ → 2x=10 → x=5"},
-  {law:1,diff:3,text:"Simplify: 5m²n × 2mn³",opts:["10m³n⁴","7m²n³","10m²n³","7m³n⁴"],ans:0,expl:"5×2=10, m^(2+1)=m³, n^(1+3)=n⁴ → 10m³n⁴"},
-  // LAW 2 – STARTER
-  {law:2,diff:1,text:"Simplify: 5⁸ ÷ 5³",opts:["5⁵","5¹¹","1⁵","5²⁴"],ans:0,expl:"Law 2: subtract exponents → 5^(8−3) = 5⁵"},
-  {law:2,diff:1,text:"Simplify: a⁶ ÷ a²",opts:["a³","a⁸","a⁴","a¹²"],ans:2,expl:"Law 2: a^(6−2) = a⁴"},
-  {law:2,diff:1,text:"Simplify: 7⁵ ÷ 7²",opts:["7³","7⁷","7¹⁰","49³"],ans:0,expl:"Law 2: 7^(5−2) = 7³"},
-  {law:2,diff:1,text:"What does x⁸ ÷ x³ equal?",opts:["x⁵","x¹¹","x²⁴","x⁴"],ans:0,expl:"Law 2: x^(8−3) = x⁵"},
-  {law:2,diff:1,text:"Simplify: 10⁷ ÷ 10²",opts:["10⁹","10⁵","10¹⁴","10³"],ans:1,expl:"Law 2: 10^(7−2) = 10⁵"},
-  // LAW 2 – CORE
-  {law:2,diff:2,text:"Simplify: m⁹ ÷ m⁹",opts:["m⁰ = 1","m¹","0","m⁸¹"],ans:0,expl:"m^(9−9) = m⁰ = 1 — Laws 2 and 4 together!"},
-  {law:2,diff:2,text:"If a⁸ ÷ aⁿ = a³, find n.",opts:["5","11","24","3"],ans:0,expl:"8 − n = 3, so n = 5"},
-  {law:2,diff:2,text:"Simplify: y⁷ ÷ y⁴ ÷ y²",opts:["y¹","y¹³","y²⁸","y⁵"],ans:0,expl:"y^(7−4−2) = y¹"},
-  // LAW 2 – EXTENSION
-  {law:2,diff:3,text:"Simplify: 6x⁵ ÷ 2x²",opts:["3x³","4x³","3x⁷","4x⁷"],ans:0,expl:"6÷2=3, x^(5−2)=x³ → 3x³"},
-  {law:2,diff:3,text:"Simplify: 12a⁶b⁴ ÷ 4a²b",opts:["3a⁴b³","8a⁴b³","3a³b⁴","8a⁸b⁵"],ans:0,expl:"12÷4=3, a^(6−2)=a⁴, b^(4−1)=b³ → 3a⁴b³"},
-  {law:2,diff:3,text:"If 3ˣ ÷ 3² = 81, find x.",opts:["6","4","2","8"],ans:0,expl:"81 = 3⁴, so 3^(x−2)=3⁴ → x−2=4 → x=6"},
-  // LAW 3 – STARTER
-  {law:3,diff:1,text:"Simplify: (2³)⁴",opts:["2⁷","2¹²","2³⁴","8⁴"],ans:1,expl:"Law 3: multiply exponents → 2^(3×4) = 2¹²"},
-  {law:3,diff:1,text:"Simplify: (x⁵)²",opts:["x⁷","x²⁵","x¹⁰","x³"],ans:2,expl:"Law 3: x^(5×2) = x¹⁰"},
-  {law:3,diff:1,text:"Simplify: (y²)⁶",opts:["y⁸","y¹²","y³","y²⁶"],ans:1,expl:"Law 3: y^(2×6) = y¹²"},
-  {law:3,diff:1,text:"What does (3²)³ equal?",opts:["3⁵","3⁶","9⁶","3⁸"],ans:1,expl:"Law 3: 3^(2×3) = 3⁶"},
-  {law:3,diff:1,text:"Simplify: (a⁴)²",opts:["a⁸","a⁶","a²","a⁴²"],ans:0,expl:"Law 3: a^(4×2) = a⁸"},
-  // LAW 3 – CORE
-  {law:3,diff:2,text:"If (xⁿ)³ = x¹⁵, find n.",opts:["5","12","45","18"],ans:0,expl:"3×n = 15, so n = 5"},
-  {law:3,diff:2,text:"Simplify: (2²)³",opts:["2⁵","2⁶","2⁸","4⁶"],ans:1,expl:"2^(2×3) = 2⁶"},
-  {law:3,diff:2,text:"Use Laws 1 & 3: (x²)³ × x⁴",opts:["x¹⁰","x⁹","x²⁴","x⁵"],ans:0,expl:"(x²)³=x⁶ by Law 3; x⁶ × x⁴=x¹⁰ by Law 1"},
-  // LAW 3 – EXTENSION
-  {law:3,diff:3,text:"Simplify: (2x³)⁴",opts:["2x¹²","16x¹²","8x⁷","16x⁷"],ans:1,expl:"2⁴=16, (x³)⁴=x¹² → 16x¹²"},
-  {law:3,diff:3,text:"Simplify: (3a²b)³",opts:["3a⁶b³","27a⁶b³","9a⁵b³","27a⁵b³"],ans:1,expl:"3³=27, (a²)³=a⁶, b³ → 27a⁶b³"},
-  {law:3,diff:3,text:"Simplify: ((x³)²)⁴",opts:["x⁹","x²⁴","x¹⁴","x³²"],ans:1,expl:"Work inside out: (x³)²=x⁶, then (x⁶)⁴=x²⁴"},
-  {law:3,diff:3,text:"Simplify: (2a³)² × a²",opts:["4a⁸","4a⁷","2a⁸","4a⁶"],ans:0,expl:"(2a³)²=4a⁶; then 4a⁶ × a²=4a⁸ by Law 1"},
-  // LAW 4 – STARTER
-  {law:4,diff:1,text:"What is 7⁰?",opts:["0","7","1","70"],ans:2,expl:"Law 4: any non-zero base to the power 0 equals 1"},
-  {law:4,diff:1,text:"What is 100⁰?",opts:["0","100","1","10"],ans:2,expl:"Law 4: 100⁰ = 1"},
-  {law:4,diff:1,text:"Evaluate: (−5)⁰",opts:["−1","1","0","−5"],ans:1,expl:"Law 4 applies to any non-zero base, including negatives."},
-  {law:4,diff:1,text:"Simplify: 3 × x⁰",opts:["3x","0","x³","3"],ans:3,expl:"x⁰=1, so 3×1 = 3"},
-  {law:4,diff:1,text:"What is 999⁰?",opts:["999","0","1","9"],ans:2,expl:"Any non-zero number to the power 0 is 1."},
-  // LAW 4 – CORE
-  {law:4,diff:2,text:"Which of these equals 1?",opts:["0¹⁰⁰","1000⁰","5⁵","5 × 0"],ans:1,expl:"1000⁰=1. Note: 0¹⁰⁰=0 (not 1), and 5×0=0."},
-  {law:4,diff:2,text:"Simplify: 5x⁰ + 3",opts:["8","5x+3","3","5"],ans:0,expl:"x⁰=1, so 5(1)+3 = 8"},
-  {law:4,diff:2,text:"Use Laws 2 & 4: simplify a⁵ ÷ a⁵",opts:["a⁰","0","1","a"],ans:2,expl:"a^(5−5)=a⁰=1 — Laws 2 and 4 together"},
-  // LAW 4 – EXTENSION
-  {law:4,diff:3,text:"Simplify: (4x²y³)⁰",opts:["4","x²y³","0","1"],ans:3,expl:"Any non-zero expression raised to 0 is 1. The whole bracket is the base."},
-  {law:4,diff:3,text:"Simplify: 3a⁰ + (2b)⁰ − b⁰",opts:["3","4","5","1"],ans:0,expl:"3(1)+1−1 = 3. Each zero-power term equals 1."},
-  {law:4,diff:3,text:"Is 0⁰ = 1?",opts:["Yes — Law 4 applies","No — 0⁰ is undefined","No — 0⁰ = 0","Yes, always"],ans:1,expl:"0⁰ is undefined. Law 4 only applies to non-zero bases."},
-  {law:4,diff:3,text:"Evaluate: x⁰ + x¹ + x² when x = 2",opts:["7","6","5","8"],ans:0,expl:"x⁰=1, x¹=2, x²=4 → 1+2+4 = 7"},
+const BASES = [2,3,4,5,6,7,10];
+const VARS  = ['x','y','a','b','m','n','k'];
+const COEFF_PAIRS = [[2,3],[2,5],[3,4],[4,5],[2,6],[3,5]];
+
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// Return a unique set of n different numbers from range [min,max]
+function rndSet(n,min,max){
+  const s=new Set();
+  while(s.size<n) s.add(rnd(min,max));
+  return [...s];
+}
+
+// Wrong answers: nearby values that are plausible but wrong
+function wrongsAdd(correct, p, q){
+  // Common mistakes: multiply instead of add, subtract, off-by-one
+  const w=new Set();
+  w.add(p*q); w.add(Math.abs(p-q)); w.add(p+q+1); w.add(p+q-1);
+  w.delete(correct);
+  return [...w].slice(0,3);
+}
+function wrongsSub(correct, p, q){
+  const w=new Set();
+  w.add(p+q); w.add(p-q+1); w.add(p-q-1); w.add(p*q);
+  w.delete(correct);
+  return [...w].slice(0,3);
+}
+function wrongsMul(correct, p, q){
+  const w=new Set();
+  w.add(p+q); w.add(p*q+1); w.add(p*q-1); w.add(p+q+1);
+  w.delete(correct);
+  return [...w].slice(0,3);
+}
+
+// Build a 4-option list with correct answer shuffled in, return {opts, ans}
+function makeOpts(correctStr, wrongStrs){
+  const all=[correctStr, ...wrongStrs.slice(0,3)];
+  // shuffle
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  return {opts:all, ans:all.indexOf(correctStr)};
+}
+
+// Superscript helper — must be defined before TEMPLATES
+function S(n){
+  const map={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵',
+             '6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  if(n===1) return ''; // hide ¹ for cleanliness
+  return String(n).split('').map(c=>map[c]||c).join('');
+}
+
+// ═══════════════════════════════════════════
+//  QUESTION TEMPLATES  (regenerate each call)
+// ═══════════════════════════════════════════
+// Each entry is a generator function () => {law, diff, text, opts, ans, expl}
+const TEMPLATES = [
+
+  // ── LAW 1 STARTER ──────────────────────────
+  () => {
+    const b=pick(BASES), p=rnd(2,5), q=rnd(2,5);
+    const ans=p+q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsAdd(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:1,diff:1,text:`Simplify: ${b}${S(p)} × ${b}${S(q)}`,opts,ans:a,
+      expl:`Law 1: add the exponents → ${b}^(${p}+${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(2,6), q=rnd(2,6);
+    const ans=p+q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsAdd(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:1,diff:1,text:`Simplify: ${v}${S(p)} × ${v}${S(q)}`,opts,ans:a,
+      expl:`Law 1: ${v}^(${p}+${q}) = ${v}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(1,4), q=rnd(2,5);
+    const ans=p+q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsAdd(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:1,diff:1,text:`What does ${v}${S(p)} × ${v}${S(q)} equal?`,opts,ans:a,
+      expl:`Law 1: ${v}^(${p}+${q}) = ${v}${S(ans)}`};
+  },
+  () => {
+    const b=pick([2,3,4,5,7]), p=rnd(2,4), q=rnd(2,4);
+    const ans=p+q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsAdd(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:1,diff:1,text:`Simplify: ${b}${S(p)} × ${b}${S(q)}`,opts,ans:a,
+      expl:`Law 1: ${b}^(${p}+${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), q=rnd(2,5);
+    const ans=1+q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsAdd(ans,1,q).map(w=>`${v}${S(w)}`));
+    return {law:1,diff:1,text:`Simplify: ${v} × ${v}${S(q)}`,opts,ans:a,
+      expl:`${v}¹ × ${v}${S(q)} = ${v}^(1+${q}) = ${v}${S(ans)}`};
+  },
+
+  // ── LAW 1 CORE ─────────────────────────────
+  () => {
+    const b=pick([2,3,5]), p=rnd(2,4), q=rnd(2,4), r=rnd(1,3);
+    const ans=p+q+r;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`,
+      [p*q*r,p+q+r+1,p+q+r-1].filter(w=>w!==ans).map(w=>`${b}${S(w)}`));
+    return {law:1,diff:2,text:`Simplify: ${b}${S(p)} × ${b}${S(q)} × ${b}${S(r)}`,opts,ans:a,
+      expl:`Chain Law 1: ${b}^(${p}+${q}+${r}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), target=rnd(7,12);
+    // find a valid split: p+q=target, p≠q
+    let p,q;
+    do{ p=rnd(2,target-2); q=target-p; }while(p===q);
+    const wrong1=p+1; const wrong2=q+2; const wrong3=target+1;
+    const correctStr=`${v}${S(p)} × ${v}${S(q)}`;
+    // build 3 wrong expressions
+    const w=[`${v}${S(p)} × ${v}${S(p)}`,`${v}${S(wrong2)} × ${v}${S(target-wrong2-1)}`,`${v} × ${v}${S(target-2)}`];
+    const {opts,ans:aIdx}=makeOpts(correctStr,w);
+    return {law:1,diff:2,text:`Which expression equals ${v}${S(target)}?`,opts,ans:aIdx,
+      expl:`${v}${S(p)} × ${v}${S(q)} = ${v}^(${p}+${q}) = ${v}${S(target)}`};
+  },
+  () => {
+    const v=pick(VARS), total=rnd(7,11);
+    let m,n; do{ m=rnd(3,total-2); n=total-m; }while(m===n);
+    const {opts,ans:a}=makeOpts(`${m}`,
+      [m+1,m-1,total].filter(w=>w!==m).slice(0,3).map(String));
+    return {law:1,diff:2,text:`If ${v}ᵐ × ${v}${S(n)} = ${v}${S(total)}, what is m?`,opts,ans:a,
+      expl:`m + ${n} = ${total}, so m = ${m}`};
+  },
+  () => {
+    const b=pick([2,3,5,10]), p=rnd(1,3), q=rnd(2,4), r=rnd(2,4);
+    const ans=p+q+r;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`,
+      [p+q,q+r,ans+1,ans-1].filter(w=>w!==ans).slice(0,3).map(w=>`${b}${S(w)}`));
+    return {law:1,diff:2,text:`Simplify: ${b}${S(p)} × ${b}${S(q)} × ${b}${S(r)}`,opts,ans:a,
+      expl:`${b}^(${p}+${q}+${r}) = ${b}${S(ans)}`};
+  },
+
+  // ── LAW 1 EXTENSION ────────────────────────
+  () => {
+    const [c1,c2]=pick(COEFF_PAIRS), v=pick(VARS), p=rnd(2,5), q=rnd(2,5);
+    const cAns=c1*c2, pAns=p+q;
+    const {opts,ans:a}=makeOpts(`${cAns}${v}${S(pAns)}`,
+      [`${c1+c2}${v}${S(pAns)}`,`${cAns}${v}${S(p*q)}`,`${c1*c2+1}${v}${S(pAns)}`]);
+    return {law:1,diff:3,text:`Simplify: ${c1}${v}${S(p)} × ${c2}${v}${S(q)}`,opts,ans:a,
+      expl:`Multiply coefficients: ${c1}×${c2}=${cAns}. Add powers: ${v}^(${p}+${q})=${v}${S(pAns)} → ${cAns}${v}${S(pAns)}`};
+  },
+  () => {
+    const v=pick(VARS), c1=pick([2,3,4,5]), p=rnd(2,4), q=rnd(2,4);
+    const cAns=c1*2, pAns=p+q+1;
+    const {opts,ans:a}=makeOpts(`${cAns}${v}${S(pAns)}`,
+      [`${c1+2}${v}${S(pAns)}`,`${cAns}${v}${S(p+q)}`,`${cAns}${v}${S(pAns+1)}`]);
+    return {law:1,diff:3,text:`Simplify: ${c1}${v}${S(p)} × 2${v}${S(q)} × ${v}`,opts,ans:a,
+      expl:`${c1}×2×1=${cAns}, ${v}^(${p}+${q}+1)=${v}${S(pAns)} → ${cAns}${v}${S(pAns)}`};
+  },
+  () => {
+    const b=pick([2,3,5]), x2=rnd(3,6); // 2ˣ × 2ˣ = 2^(2x) = b^(x2*2)
+    const target=x2*2;
+    const {opts,ans:a}=makeOpts(`${x2}`,
+      [x2*2,x2-1,x2+2].map(String));
+    return {law:1,diff:3,text:`If ${b}ˣ × ${b}ˣ = ${b}${S(target)}, find x.`,opts,ans:a,
+      expl:`${b}^(x+x) = ${b}^(2x) = ${b}${S(target)} → 2x=${target} → x=${x2}`};
+  },
+  () => {
+    const [c1,c2]=pick(COEFF_PAIRS), v1=pick(VARS);
+    let v2; do{ v2=pick(VARS); }while(v2===v1);
+    const p1=rnd(1,3), q1=rnd(1,3), p2=rnd(1,3), q2=rnd(1,3);
+    const cAns=c1*c2, e1=p1+q1, e2=p2+q2;
+    const {opts,ans:a}=makeOpts(`${cAns}${v1}${S(e1)}${v2}${S(e2)}`,
+      [`${c1+c2}${v1}${S(e1)}${v2}${S(e2)}`,`${cAns}${v1}${S(p1*q1)}${v2}${S(e2)}`,`${cAns}${v1}${S(e1)}${v2}${S(p2*q2)}`]);
+    return {law:1,diff:3,text:`Simplify: ${c1}${v1}${S(p1)}${v2}${S(p2)} × ${c2}${v1}${S(q1)}${v2}${S(q2)}`,opts,ans:a,
+      expl:`${c1}×${c2}=${cAns}, ${v1}^(${p1}+${q1})=${v1}${S(e1)}, ${v2}^(${p2}+${q2})=${v2}${S(e2)} → ${cAns}${v1}${S(e1)}${v2}${S(e2)}`};
+  },
+
+  // ── LAW 2 STARTER ──────────────────────────
+  () => {
+    const b=pick(BASES), p=rnd(5,9), q=rnd(2,4);
+    const ans=p-q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsSub(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:2,diff:1,text:`Simplify: ${b}${S(p)} ÷ ${b}${S(q)}`,opts,ans:a,
+      expl:`Law 2: subtract exponents → ${b}^(${p}−${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(5,9), q=rnd(2,4);
+    const ans=p-q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsSub(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:2,diff:1,text:`Simplify: ${v}${S(p)} ÷ ${v}${S(q)}`,opts,ans:a,
+      expl:`Law 2: ${v}^(${p}−${q}) = ${v}${S(ans)}`};
+  },
+  () => {
+    const b=pick([2,3,5,7,10]), p=rnd(4,8), q=rnd(2,3);
+    const ans=p-q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsSub(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:2,diff:1,text:`What does ${b}${S(p)} ÷ ${b}${S(q)} equal?`,opts,ans:a,
+      expl:`Law 2: ${b}^(${p}−${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(6,10), q=rnd(2,5);
+    const ans=p-q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsSub(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:2,diff:1,text:`Simplify: ${v}${S(p)} ÷ ${v}${S(q)}`,opts,ans:a,
+      expl:`Law 2: ${v}^(${p}−${q}) = ${v}${S(ans)}`};
+  },
+  () => {
+    const b=pick([2,3,4,5,10]), p=rnd(5,9), q=rnd(2,4);
+    const ans=p-q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsSub(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:2,diff:1,text:`Simplify: ${b}${S(p)} ÷ ${b}${S(q)}`,opts,ans:a,
+      expl:`Law 2: ${b}^(${p}−${q}) = ${b}${S(ans)}`};
+  },
+
+  // ── LAW 2 CORE ─────────────────────────────
+  () => {
+    const v=pick(VARS), p=rnd(4,9);
+    const {opts,ans:a}=makeOpts(`${v}⁰ = 1`,
+      [`${v}¹`,'0',`${v}${S(p*p)}`]);
+    return {law:2,diff:2,text:`Simplify: ${v}${S(p)} ÷ ${v}${S(p)}`,opts,ans:a,
+      expl:`${v}^(${p}−${p}) = ${v}⁰ = 1 — Laws 2 and 4 together!`};
+  },
+  () => {
+    const v=pick(VARS), total=rnd(6,10), ans_n=rnd(2,total-2);
+    const remain=total-ans_n;
+    const {opts,ans:a}=makeOpts(`${ans_n}`,
+      [total+ans_n,ans_n-1,ans_n+2].filter(w=>w!==ans_n).slice(0,3).map(String));
+    return {law:2,diff:2,text:`If ${v}${S(total)} ÷ ${v}ⁿ = ${v}${S(remain)}, find n.`,opts,ans:a,
+      expl:`${total} − n = ${remain}, so n = ${ans_n}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(6,10), q=rnd(2,4), r=rnd(1,2);
+    const ans=p-q-r;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`,
+      [p-q,p-r,ans+1,ans-1].filter(w=>w!==ans).slice(0,3).map(w=>`${v}${S(w)}`));
+    return {law:2,diff:2,text:`Simplify: ${v}${S(p)} ÷ ${v}${S(q)} ÷ ${v}${S(r)}`,opts,ans:a,
+      expl:`${v}^(${p}−${q}−${r}) = ${v}${S(ans)}`};
+  },
+
+  // ── LAW 2 EXTENSION ────────────────────────
+  () => {
+    const [c1,c2]=pick(COEFF_PAIRS.filter(([a,b])=>a%b===0||b%a===0||a>b)),
+      v=pick(VARS);
+    const cBig=Math.max(c1,c2), cSm=Math.min(c1,c2);
+    const cAns= cBig%cSm===0 ? cBig/cSm : c1; // ensure clean division
+    const p=rnd(4,7), q=rnd(2,3), eAns=p-q;
+    const cFinal = (cBig%cSm===0)?cBig/cSm:pick([2,3,4,5]);
+    const cA=cFinal*cSm, cB=cSm; // so cA/cB = cFinal
+    const {opts,ans:a}=makeOpts(`${cFinal}${v}${S(eAns)}`,
+      [`${cA-cB}${v}${S(eAns)}`,`${cFinal}${v}${S(p+q)}`,`${cFinal+1}${v}${S(eAns)}`]);
+    return {law:2,diff:3,text:`Simplify: ${cA}${v}${S(p)} ÷ ${cB}${v}${S(q)}`,opts,ans:a,
+      expl:`${cA}÷${cB}=${cFinal}, ${v}^(${p}−${q})=${v}${S(eAns)} → ${cFinal}${v}${S(eAns)}`};
+  },
+  () => {
+    const v=pick(VARS), total=rnd(5,8), n=rnd(2,total-2);
+    const remain=total-n;
+    const b=pick([2,3,5]);
+    // b^n = ? as a number
+    const bpow=Math.pow(b,remain);
+    const {opts,ans:a}=makeOpts(`${n+2}`,
+      [n,n-1,n+1].filter(w=>w!==n+2).slice(0,3).map(String));
+    // Make it: b^x ÷ b^2 = b^remain => x = remain+2
+    const xAns=remain+2;
+    const {opts:opts2,ans:a2}=makeOpts(`${xAns}`,
+      [xAns-1,xAns+1,xAns*2].filter(w=>w!==xAns).slice(0,3).map(String));
+    return {law:2,diff:3,text:`If ${b}ˣ ÷ ${b}² = ${b}${S(remain)}, find x.`,opts:opts2,ans:a2,
+      expl:`${b}^(x−2) = ${b}${S(remain)} → x−2=${remain} → x=${xAns}`};
+  },
+  () => {
+    const [cA,cB]=pick([[12,4],[15,3],[20,5],[18,6],[16,4],[10,2]]);
+    const cAns=cA/cB;
+    const v1=pick(VARS); let v2; do{v2=pick(VARS);}while(v2===v1);
+    const p1=rnd(4,7), q1=rnd(2,3), p2=rnd(3,5), q2=rnd(1,2);
+    const e1=p1-q1, e2=p2-q2;
+    const {opts,ans:a}=makeOpts(`${cAns}${v1}${S(e1)}${v2}${S(e2)}`,
+      [`${cA-cB}${v1}${S(e1)}${v2}${S(e2)}`,`${cAns}${v1}${S(p1+q1)}${v2}${S(e2)}`,`${cAns}${v1}${S(e1)}${v2}${S(p2+q2)}`]);
+    return {law:2,diff:3,text:`Simplify: ${cA}${v1}${S(p1)}${v2}${S(p2)} ÷ ${cB}${v1}${S(q1)}${v2}${S(q2)}`,opts,ans:a,
+      expl:`${cA}÷${cB}=${cAns}, ${v1}^(${p1}−${q1})=${v1}${S(e1)}, ${v2}^(${p2}−${q2})=${v2}${S(e2)} → ${cAns}${v1}${S(e1)}${v2}${S(e2)}`};
+  },
+
+  // ── LAW 3 STARTER ──────────────────────────
+  () => {
+    const b=pick(BASES), p=rnd(2,5), q=rnd(2,5);
+    const ans=p*q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsMul(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:3,diff:1,text:`Simplify: (${b}${S(p)})${S(q)}`,opts,ans:a,
+      expl:`Law 3: multiply exponents → ${b}^(${p}×${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(2,6), q=rnd(2,5);
+    const ans=p*q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsMul(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:3,diff:1,text:`Simplify: (${v}${S(p)})${S(q)}`,opts,ans:a,
+      expl:`Law 3: ${v}^(${p}×${q}) = ${v}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(2,5), q=rnd(2,4);
+    const ans=p*q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsMul(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:3,diff:1,text:`What does (${v}${S(p)})${S(q)} equal?`,opts,ans:a,
+      expl:`Law 3: ${v}^(${p}×${q}) = ${v}${S(ans)}`};
+  },
+  () => {
+    const b=pick([2,3,5,7]), p=rnd(2,4), q=rnd(2,4);
+    const ans=p*q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsMul(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:3,diff:1,text:`Simplify: (${b}${S(p)})${S(q)}`,opts,ans:a,
+      expl:`Law 3: ${b}^(${p}×${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(3,6), q=rnd(2,4);
+    const ans=p*q;
+    const {opts,ans:a}=makeOpts(`${v}${S(ans)}`, wrongsMul(ans,p,q).map(w=>`${v}${S(w)}`));
+    return {law:3,diff:1,text:`Simplify: (${v}${S(p)})${S(q)}`,opts,ans:a,
+      expl:`Law 3: ${v}^(${p}×${q}) = ${v}${S(ans)}`};
+  },
+
+  // ── LAW 3 CORE ─────────────────────────────
+  () => {
+    const v=pick(VARS), q=rnd(2,4), ans=rnd(3,6);
+    const target=ans*q;
+    const {opts,ans:a}=makeOpts(`${ans}`,
+      [target,ans+1,ans-1,ans*2].filter(w=>w!==ans).slice(0,3).map(String));
+    return {law:3,diff:2,text:`If (${v}ⁿ)${S(q)} = ${v}${S(target)}, find n.`,opts,ans:a,
+      expl:`${q}×n = ${target}, so n = ${ans}`};
+  },
+  () => {
+    const b=pick([2,3,5]), p=rnd(2,4), q=rnd(2,4);
+    const ans=p*q;
+    const {opts,ans:a}=makeOpts(`${b}${S(ans)}`, wrongsMul(ans,p,q).map(w=>`${b}${S(w)}`));
+    return {law:3,diff:2,text:`Simplify: (${b}${S(p)})${S(q)}`,opts,ans:a,
+      expl:`${b}^(${p}×${q}) = ${b}${S(ans)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(2,3), q=rnd(2,3), r=rnd(2,4);
+    const law3=p*q, final=law3+r;
+    const {opts,ans:a}=makeOpts(`${v}${S(final)}`,
+      [p+q+r,law3*r,final+1,final-1].filter(w=>w!==final).slice(0,3).map(w=>`${v}${S(w)}`));
+    return {law:3,diff:2,text:`Use Laws 1 & 3: (${v}${S(p)})${S(q)} × ${v}${S(r)}`,opts,ans:a,
+      expl:`(${v}${S(p)})${S(q)}=${v}${S(law3)} by Law 3; ${v}${S(law3)} × ${v}${S(r)}=${v}${S(final)} by Law 1`};
+  },
+
+  // ── LAW 3 EXTENSION ────────────────────────
+  () => {
+    const c=pick([2,3,4,5]), v=pick(VARS), p=rnd(2,4), q=rnd(2,4);
+    const cAns=Math.pow(c,q), eAns=p*q;
+    const {opts,ans:a}=makeOpts(`${cAns}${v}${S(eAns)}`,
+      [`${c}${v}${S(eAns)}`,`${cAns}${v}${S(p+q)}`,`${c*q}${v}${S(eAns)}`]);
+    return {law:3,diff:3,text:`Simplify: (${c}${v}${S(p)})${S(q)}`,opts,ans:a,
+      expl:`${c}${S(q)}=${cAns}, (${v}${S(p)})${S(q)}=${v}${S(eAns)} → ${cAns}${v}${S(eAns)}`};
+  },
+  () => {
+    const c=pick([2,3,4]), v1=pick(VARS), p=rnd(2,3), q=rnd(2,4);
+    let v2; do{v2=pick(VARS);}while(v2===v1);
+    const cAns=Math.pow(c,q), e1=p*q;
+    const {opts,ans:a}=makeOpts(`${cAns}${v1}${S(e1)}${v2}${S(q)}`,
+      [`${c}${v1}${S(e1)}${v2}${S(q)}`,`${cAns}${v1}${S(p+q)}${v2}${S(q)}`,`${cAns}${v1}${S(e1)}${v2}`]);
+    return {law:3,diff:3,text:`Simplify: (${c}${v1}${S(p)}${v2})${S(q)}`,opts,ans:a,
+      expl:`${c}${S(q)}=${cAns}, (${v1}${S(p)})${S(q)}=${v1}${S(e1)}, ${v2}${S(q)} → ${cAns}${v1}${S(e1)}${v2}${S(q)}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(2,3), q=rnd(2,3), r=rnd(2,4);
+    const inner=p*q, final=inner*r;
+    const {opts,ans:a}=makeOpts(`${v}${S(final)}`,
+      [p+q+r,p*q+r,final+1,final-2].filter(w=>w!==final).slice(0,3).map(w=>`${v}${S(w)}`));
+    return {law:3,diff:3,text:`Simplify: ((${v}${S(p)})${S(q)})${S(r)}`,opts,ans:a,
+      expl:`Work inside out: (${v}${S(p)})${S(q)}=${v}${S(inner)}, then (${v}${S(inner)})${S(r)}=${v}${S(final)}`};
+  },
+  () => {
+    const c=pick([2,3,4]), v=pick(VARS), p=rnd(2,4), q=rnd(2,3), r=rnd(2,3);
+    const cAns=Math.pow(c,q), ep=p*q, final=ep+r;
+    const {opts,ans:a}=makeOpts(`${cAns}${v}${S(final)}`,
+      [`${cAns}${v}${S(ep)}`,`${cAns}${v}${S(ep*r)}`,`${c*q}${v}${S(final)}`]);
+    return {law:3,diff:3,text:`Simplify: (${c}${v}${S(p)})${S(q)} × ${v}${S(r)}`,opts,ans:a,
+      expl:`(${c}${v}${S(p)})${S(q)}=${cAns}${v}${S(ep)}; then ${cAns}${v}${S(ep)} × ${v}${S(r)}=${cAns}${v}${S(final)} by Law 1`};
+  },
+
+  // ── LAW 4 STARTER ──────────────────────────
+  () => {
+    const b=pick([2,3,4,5,6,7,8,9,11,12,15,20,50,100]);
+    const {opts,ans:a}=makeOpts('1',['0',`${b}`,'−1']);
+    return {law:4,diff:1,text:`What is ${b}⁰?`,opts,ans:a,
+      expl:`Law 4: any non-zero base to the power 0 equals 1`};
+  },
+  () => {
+    const b=pick([100,200,500,1000,999,50,25]);
+    const {opts,ans:a}=makeOpts('1',['0',`${b}`,'10']);
+    return {law:4,diff:1,text:`What is ${b}⁰?`,opts,ans:a,
+      expl:`Law 4: ${b}⁰ = 1`};
+  },
+  () => {
+    const b=pick([2,3,4,5,6,7]);
+    const {opts,ans:a}=makeOpts('1',['−1','0',`−${b}`]);
+    return {law:4,diff:1,text:`Evaluate: (−${b})⁰`,opts,ans:a,
+      expl:`Law 4 applies to any non-zero base, including negatives. (−${b})⁰ = 1`};
+  },
+  () => {
+    const c=pick([2,3,4,5,6,7,8]), v=pick(VARS);
+    const {opts,ans:a}=makeOpts(`${c}`,
+      [`${c}${v}`,'0',`${v}${S(c)}`]);
+    return {law:4,diff:1,text:`Simplify: ${c} × ${v}⁰`,opts,ans:a,
+      expl:`${v}⁰=1, so ${c}×1 = ${c}`};
+  },
+  () => {
+    const b=pick([11,13,17,19,23,99,101,999]);
+    const {opts,ans:a}=makeOpts('1',[`${b}`,'0','undefined']);
+    return {law:4,diff:1,text:`What is ${b}⁰?`,opts,ans:a,
+      expl:`Any non-zero number to the power 0 is 1.`};
+  },
+
+  // ── LAW 4 CORE ─────────────────────────────
+  () => {
+    const b=pick([2,3,4,5,10,100,1000]);
+    const {opts,ans:a}=makeOpts(`${b}⁰ = 1`,
+      ['0⁰ = 1',`${b}⁰ = ${b}`,'0⁰ = 0']);
+    return {law:4,diff:2,text:`Which of these equals 1?`,opts,ans:a,
+      expl:`${b}⁰=1. Note: 0⁰ is undefined, not 1.`};
+  },
+  () => {
+    const c=pick([2,3,4,5,6,7,8,9]), v=pick(VARS), k=rnd(1,9);
+    const total=c+k;
+    const {opts,ans:a}=makeOpts(`${total}`,
+      [`${c}${v}+${k}`,`${k}`,'1']);
+    return {law:4,diff:2,text:`Simplify: ${c}${v}⁰ + ${k}`,opts,ans:a,
+      expl:`${v}⁰=1, so ${c}(1)+${k} = ${total}`};
+  },
+  () => {
+    const v=pick(VARS), p=rnd(3,8);
+    const {opts,ans:a}=makeOpts('1',
+      [`${v}⁰`,'0',`${v}`]);
+    return {law:4,diff:2,text:`Use Laws 2 & 4: simplify ${v}${S(p)} ÷ ${v}${S(p)}`,opts,ans:a,
+      expl:`${v}^(${p}−${p})=${v}⁰=1 — Laws 2 and 4 together`};
+  },
+
+  // ── LAW 4 EXTENSION ────────────────────────
+  // These are largely conceptual so stay mostly static, with light variation
+  () => {
+    const c=pick([2,3,4,5]), v1=pick(VARS); let v2; do{v2=pick(VARS);}while(v2===v1);
+    const p=rnd(2,4), q=rnd(2,4);
+    const {opts,ans:a}=makeOpts('1',
+      [`${c}`,`${v1}${S(p)}${v2}${S(q)}`,'0']);
+    return {law:4,diff:3,text:`Simplify: (${c}${v1}${S(p)}${v2}${S(q)})⁰`,opts,ans:a,
+      expl:`Any non-zero expression raised to 0 is 1. The whole bracket is the base.`};
+  },
+  () => {
+    const c=pick([2,3,4,5,6]), v=pick(VARS); let v2; do{v2=pick(VARS);}while(v2===v);
+    // c·v⁰ + (k·v2)⁰ − v2⁰ = c + 1 - 1 = c
+    const {opts,ans:a}=makeOpts(`${c}`,
+      [`${c+1}`,`${c+2}`,'1']);
+    return {law:4,diff:3,text:`Simplify: ${c}${v}⁰ + (2${v2})⁰ − ${v2}⁰`,opts,ans:a,
+      expl:`${c}(1)+1−1 = ${c}. Each zero-power term equals 1.`};
+  },
+  () => {
+    // 0^0 conceptual — always static
+    const {opts,ans:a}=makeOpts('No — 0⁰ is undefined',
+      ['Yes — Law 4 applies','No — 0⁰ = 0','Yes, always']);
+    return {law:4,diff:3,text:`Is 0⁰ = 1?`,opts,ans:a,
+      expl:`0⁰ is undefined. Law 4 only applies to non-zero bases.`};
+  },
+  () => {
+    const x=pick([2,3,4]);
+    const total=1+x+x*x;
+    const {opts,ans:a}=makeOpts(`${total}`,
+      [`${total-1}`,`${total+1}`,`${total+x}`]);
+    return {law:4,diff:3,text:`Evaluate: x⁰ + x¹ + x² when x = ${x}`,opts,ans:a,
+      expl:`x⁰=1, x¹=${x}, x²=${x*x} → 1+${x}+${x*x} = ${total}`};
+  },
 ];
+
+// ═══════════════════════════════════════════
+//  BANK: generate fresh question objects on demand
+//  We keep a list of template indices per (law, diff) so pickQ can
+//  round-robin through them without repeating structure consecutively.
+// ═══════════════════════════════════════════
+
+// Map each template to its law/diff
+const TMPL_META = TEMPLATES.map(fn => { const q=fn(); return {law:q.law,diff:q.diff}; });
+
+// Generate a fresh question from a template
+function genQ(tmplIdx){ return TEMPLATES[tmplIdx](); }
 
 // ═══════════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════════
-let lawState, seen, recent, totalC, totalQ, answered, currentQ, cAnim;
+let lawState, recent, totalC, totalQ, answered, currentQ, cAnim;
 
 function initState() {
   lawState = {};
   for (let l=1;l<=4;l++)
-    lawState[l]={diff:1,streak:0,correct:0,total:0,mastered:false};
-  seen=new Set(); recent=[]; totalC=0; totalQ=0;
+    lawState[l]={diff:1,streak:0,correct:0,total:0,mastered:false,lastTmpl:-1};
+  recent=[]; totalC=0; totalQ=0;
   answered=false; currentQ=null;
   if(cAnim){cancelAnimationFrame(cAnim);cAnim=null;}
   clearCanvas();
@@ -548,10 +958,16 @@ function pickLaw(){
 }
 
 function pickQ(law,diff){
-  const cands=BANK.filter(q=>q.law===law&&q.diff===diff&&!seen.has(q));
-  if(cands.length){const q=shufl(cands)[0];seen.add(q);return q;}
-  const all=BANK.filter(q=>q.law===law&&q.diff===diff);
-  return all.length?shufl(all)[0]:shufl(BANK.filter(q=>q.law===law))[0]||BANK[0];
+  const matching=TMPL_META.map((m,i)=>({m,i})).filter(({m})=>m.law===law&&m.diff===diff).map(({i})=>i);
+  if(!matching.length){
+    const any=TMPL_META.map((m,i)=>({m,i})).filter(({m})=>m.law===law).map(({i})=>i);
+    return genQ(pick(any.length?any:[0]));
+  }
+  const last=lawState[law].lastTmpl;
+  const pool=matching.length>1?matching.filter(i=>i!==last):matching;
+  const chosen=pick(pool);
+  lawState[law].lastTmpl=chosen;
+  return genQ(chosen);
 }
 
 function shufl(a){
@@ -570,7 +986,6 @@ function renderQ(){
   answered=false;
   const law=pickLaw();
   currentQ=pickQ(law,lawState[law].diff);
-  totalQ++;
 
   const card=document.getElementById('q-card');
   card.className='q-card '+LCLS[law];
@@ -609,6 +1024,7 @@ function select(chosen,clickedBtn){
   const ok=chosen===currentQ.ans;
   const law=currentQ.law;
 
+  totalQ++;
   lawState[law].total++;
   if(ok){lawState[law].correct++;totalC++;}
   recent.push(ok);
@@ -639,6 +1055,7 @@ function skipQ(){
   if(answered)return;
   answered=true;
   const law=currentQ.law;
+  totalQ++;
   lawState[law].total++;
   recent.push(false);
   adapt(law,false);
